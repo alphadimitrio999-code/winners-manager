@@ -1,244 +1,265 @@
 
 import React, { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { openDB } from "idb";
 import "./styles.css";
 
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-);
-
 const modules = [
-  { id: "dashboard", label: "Tableau de bord", icon: "▦" },
-  { id: "clients", label: "Clients", icon: "♙" },
-  { id: "services", label: "Prestations", icon: "▣" },
-  { id: "projects", label: "Projets", icon: "◫" },
-  { id: "planning", label: "Planning", icon: "▤" },
-  { id: "quotes", label: "Devis", icon: "▧" },
-  { id: "invoices", label: "Factures", icon: "▤" },
-  { id: "finance", label: "Trésorerie", icon: "◈" },
-  { id: "statistics", label: "Statistiques", icon: "▥" },
-  { id: "team", label: "Équipe", icon: "♧" }
+  ["dashboard", "Tableau de bord", "▦"],
+  ["clients", "Clients", "♙"],
+  ["services", "Prestations", "▣"],
+  ["projects", "Projets", "◫"],
+  ["planning", "Planning", "▤"],
+  ["quotes", "Devis", "▧"],
+  ["invoices", "Factures", "▤"],
+  ["finance", "Trésorerie", "◈"],
+  ["statistics", "Statistiques", "▥"],
+  ["team", "Équipe", "♧"]
 ];
 
+const dbPromise = openDB("winners-manager", 1, {
+  upgrade(db) {
+    ["clients", "services", "projects", "planning", "quotes",
+     "invoices", "finance", "team"].forEach(name => {
+      if (!db.objectStoreNames.contains(name)) {
+        db.createObjectStore(name, { keyPath: "id", autoIncrement: true });
+      }
+    });
+    if (!db.objectStoreNames.contains("settings")) {
+      db.createObjectStore("settings");
+    }
+  }
+});
+
 function App() {
-  const [session, setSession] = useState(null);
-  const [email, setEmail] = useState("");
+  const [ready, setReady] = useState(false);
+  const [logged, setLogged] = useState(false);
   const [password, setPassword] = useState("");
   const [active, setActive] = useState("dashboard");
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [data, setData] = useState({});
+  const [form, setForm] = useState("");
+  const [record, setRecord] = useState({});
   const [error, setError] = useState("");
-  const [stats, setStats] = useState({
-    clients: 0,
-    projects: 0,
-    invoices: 0
-  });
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-
-    const { data } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
-        setSession(newSession);
+    async function init() {
+      const db = await dbPromise;
+      const savedPassword = await db.get("settings", "password");
+      if (!savedPassword) {
+        await db.put("settings", "1234", "password");
       }
-    );
-
-    return () => data.subscription.unsubscribe();
+      await refresh(db);
+      setReady(true);
+    }
+    init().catch(() => setError("Impossible d'ouvrir la base locale."));
   }, []);
 
-  useEffect(() => {
-    if (session) loadStats();
-  }, [session]);
-
-  async function loadStats() {
-    const tables = ["clients", "projects", "invoices"];
-    const results = await Promise.all(
-      tables.map((table) =>
-        supabase.from(table).select("*", { count: "exact", head: true })
-      )
-    );
-
-    setStats({
-      clients: results[0].count || 0,
-      projects: results[1].count || 0,
-      invoices: results[2].count || 0
-    });
+  async function refresh(db = null) {
+    const database = db || await dbPromise;
+    const result = {};
+    for (const [id] of modules) {
+      if (id !== "dashboard" && id !== "statistics") {
+        result[id] = await database.getAll(id);
+      }
+    }
+    setData(result);
   }
 
   async function login(e) {
     e.preventDefault();
-    setBusy(true);
-    setError("");
+    const db = await dbPromise;
+    const saved = await db.get("settings", "password");
+    if (password === saved) {
+      setLogged(true);
+      setError("");
+    } else {
+      setError("Mot de passe incorrect.");
+    }
+  }
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password
+  async function save(e) {
+    e.preventDefault();
+    const db = await dbPromise;
+    await db.add(active, {
+      ...record,
+      createdAt: new Date().toISOString()
     });
-
-    if (error) setError(error.message);
-    setBusy(false);
+    setRecord({});
+    setForm("");
+    await refresh(db);
   }
 
-  async function logout() {
-    await supabase.auth.signOut();
-    setActive("dashboard");
+  async function remove(id) {
+    if (!confirm("Supprimer cet élément ?")) return;
+    const db = await dbPromise;
+    await db.delete(active, id);
+    await refresh(db);
   }
 
-  if (loading) {
-    return <div className="loading">Chargement de Winners Manager...</div>;
+  async function backup() {
+    const db = await dbPromise;
+    const backupData = {};
+    for (const [id] of modules) {
+      if (id !== "dashboard" && id !== "statistics") {
+        backupData[id] = await db.getAll(id);
+      }
+    }
+    const blob = new Blob([JSON.stringify(backupData, null, 2)], {
+      type: "application/json"
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "winners-manager-sauvegarde.json";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
-  if (!session) {
+  const current = modules.find(m => m[0] === active);
+  const items = data[active] || [];
+
+  if (!ready) return <div className="loading">Chargement...</div>;
+
+  if (!logged) {
     return (
       <div className="login-page">
         <form className="login-card" onSubmit={login}>
           <div className="brand-mark">W</div>
           <h1>WINNERS MANAGER</h1>
-          <p>Votre espace de gestion professionnelle</p>
-
-          <label>Adresse e-mail</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Votre adresse e-mail"
-            required
-          />
-
-          <label>Mot de passe</label>
+          <p>Gestion professionnelle Winners FILMS</p>
+          <label>Mot de passe administrateur</label>
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Votre mot de passe"
+            onChange={e => setPassword(e.target.value)}
+            placeholder="Mot de passe"
             required
           />
-
           {error && <div className="error">{error}</div>}
-
-          <button disabled={busy}>
-            {busy ? "Connexion..." : "Se connecter"}
-          </button>
-
-          <small>WINNERS FILMS • Gestion interne</small>
+          <button>Ouvrir mon espace</button>
+          <small>Premier accès : 1234 — à changer ensuite</small>
         </form>
       </div>
     );
   }
-
-  const current = modules.find((m) => m.id === active);
 
   return (
     <div className="app-layout">
       <aside className="sidebar">
         <div className="sidebar-brand">
           <div className="brand-mark">W</div>
-          <div>
-            <strong>WINNERS</strong>
-            <small>MANAGER</small>
-          </div>
+          <div><strong>WINNERS</strong><small>MANAGER</small></div>
         </div>
-
         <nav>
-          {modules.map((item) => (
-            <button
-              key={item.id}
-              className={active === item.id ? "nav-item active" : "nav-item"}
-              onClick={() => setActive(item.id)}
-            >
-              <span>{item.icon}</span>
-              {item.label}
+          {modules.map(m => (
+            <button key={m[0]}
+              className={active === m[0] ? "nav-item active" : "nav-item"}
+              onClick={() => { setActive(m[0]); setForm(""); }}>
+              <span>{m[2]}</span>{m[1]}
             </button>
           ))}
         </nav>
-
-        <button className="logout-button" onClick={logout}>
+        <button className="logout-button" onClick={() => setLogged(false)}>
           ↪ Déconnexion
         </button>
       </aside>
 
       <main className="main-content">
         <header className="topbar">
-          <div>
-            <small>WINNERS FILMS / GESTION</small>
-            <h2>{current?.label}</h2>
-          </div>
-          <div className="user-info">
-            <span>Administrateur</span>
-            <div className="avatar">
-              {(session.user.email || "W")[0].toUpperCase()}
-            </div>
-          </div>
+          <div><small>WINNERS FILMS / GESTION</small><h2>{current[1]}</h2></div>
+          <div className="user-info"><span>Administrateur</span><div className="avatar">W</div></div>
         </header>
 
         {active === "dashboard" ? (
           <>
             <section className="welcome">
-              <div>
-                <h1>Bienvenue dans Winners Manager</h1>
-                <p>Pilotez votre activité depuis un seul espace.</p>
-              </div>
+              <div><h1>Bienvenue dans Winners Manager</h1>
+              <p>Pilotez votre activité depuis un seul espace.</p></div>
             </section>
-
             <section className="stats-grid">
-              <StatCard title="Clients" value={stats.clients} icon="♙" />
-              <StatCard title="Projets" value={stats.projects} icon="◫" />
-              <StatCard title="Factures" value={stats.invoices} icon="▤" />
-              <StatCard title="Statut" value="Actif" icon="✓" />
+              <Stat title="Clients" value={data.clients?.length || 0} />
+              <Stat title="Projets" value={data.projects?.length || 0} />
+              <Stat title="Devis" value={data.quotes?.length || 0} />
+              <Stat title="Factures" value={data.invoices?.length || 0} />
             </section>
-
             <section className="panel">
               <h3>Accès rapide</h3>
               <div className="quick-grid">
-                {modules.slice(1).map((item) => (
-                  <button
-                    key={item.id}
-                    className="quick-item"
-                    onClick={() => setActive(item.id)}
-                  >
-                    <span>{item.icon}</span>
-                    {item.label}
-                    <b>→</b>
+                {modules.slice(1).map(m => (
+                  <button className="quick-item" key={m[0]}
+                    onClick={() => setActive(m[0])}>
+                    <span>{m[2]}</span>{m[1]}<b>→</b>
                   </button>
                 ))}
               </div>
             </section>
           </>
+        ) : active === "statistics" ? (
+          <section className="panel">
+            <h3>Statistiques générales</h3>
+            {modules.slice(1, 9).map(m => (
+              <p key={m[0]}>{m[1]} : {(data[m[0]] || []).length}</p>
+            ))}
+          </section>
         ) : (
           <section className="panel module-panel">
-            <div className="module-icon">{current?.icon}</div>
-            <h2>{current?.label}</h2>
-            <p>
-              Ce module sera configuré et connecté à votre base de données
-              dans les prochaines étapes.
-            </p>
-            <button className="secondary-button" onClick={() => setActive("dashboard")}>
-              Retour au tableau de bord
-            </button>
+            <div className="module-heading">
+              <h3>{current[1]}</h3>
+              <button onClick={() => { setForm("new"); setRecord({}); }}>
+                + Ajouter
+              </button>
+            </div>
+
+            {form === "new" && (
+              <form className="record-form" onSubmit={save}>
+                <label>Nom ou désignation</label>
+                <input required value={record.name || ""}
+                  onChange={e => setRecord({...record, name:e.target.value})}
+                  placeholder="Nom ou désignation" />
+                <label>Téléphone / Référence</label>
+                <input value={record.reference || ""}
+                  onChange={e => setRecord({...record, reference:e.target.value})}
+                  placeholder="Téléphone ou référence" />
+                <label>Montant (FCFA)</label>
+                <input type="number" min="0" value={record.amount || ""}
+                  onChange={e => setRecord({...record, amount:e.target.value})}
+                  placeholder="Montant" />
+                <label>Notes</label>
+                <textarea value={record.notes || ""}
+                  onChange={e => setRecord({...record, notes:e.target.value})}
+                  placeholder="Informations complémentaires" />
+                <button type="submit">Enregistrer</button>
+                <button type="button" className="secondary-button"
+                  onClick={() => setForm("")}>Annuler</button>
+              </form>
+            )}
+
+            {items.length === 0 ? <p>Aucune donnée enregistrée.</p> :
+              items.map(item => (
+                <div className="record-row" key={item.id}>
+                  <div><strong>{item.name}</strong>
+                    <p>{item.reference} {item.amount ? " • " + item.amount + " FCFA" : ""}</p>
+                    {item.notes && <small>{item.notes}</small>}
+                  </div>
+                  <button onClick={() => remove(item.id)}>Supprimer</button>
+                </div>
+              ))}
           </section>
         )}
 
-        <footer>
-          WINNERS MANAGER • WINNERS FILMS • L'audiovisuel autrement
-        </footer>
+        <section className="panel">
+          <button className="secondary-button" onClick={backup}>
+            Télécharger une sauvegarde
+          </button>
+        </section>
+        <footer>WINNERS MANAGER • WINNERS FILMS • L'audiovisuel autrement</footer>
       </main>
     </div>
   );
 }
 
-function StatCard({ title, value, icon }) {
-  return (
-    <div className="stat-card">
-      <div className="stat-icon">{icon}</div>
-      <p>{title}</p>
-      <strong>{value}</strong>
-    </div>
-  );
+function Stat({ title, value }) {
+  return <div className="stat-card"><p>{title}</p><strong>{value}</strong></div>;
 }
 
 export default App;
-  
+      

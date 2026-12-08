@@ -288,13 +288,40 @@ async function save(e) {
 
             {items.length === 0 ? <p>Aucune donnée enregistrée.</p> :
               items.map(item => (
-                <div className="record-row" key={item.id}>
-                  <div><strong>{item.name}</strong>
-                    <p>{item.reference} {item.amount ? " • " + item.amount + " FCFA" : ""}</p>
-                    {item.notes && <small>{item.notes}</small>}
-                  </div>
-                  <button onClick={() => remove(item.id)}>Supprimer</button>
-                </div>
+                
+<div className="record-row" key={item.id}>
+  <div>
+    <strong>{item.name}</strong>
+
+    {active === "clients" ? (
+      <>
+        <p>
+          {item.type === "entreprise" ? "Entreprise" : "Particulier"}
+        </p>
+
+        {item.contactName && <p>Contact : {item.contactName}</p>}
+        {item.contactRole && <p>Fonction : {item.contactRole}</p>}
+        {item.phone && <p>Téléphone : {item.phone}</p>}
+        {item.whatsapp && <p>WhatsApp : {item.whatsapp}</p>}
+        {item.email && <p>Email : {item.email}</p>}
+        {item.address && <p>Adresse : {item.address}</p>}
+        {item.taxId && <p>Identifiant fiscal : {item.taxId}</p>}
+        {item.notes && <small>{item.notes}</small>}
+      </>
+    ) : (
+      <>
+        <p>
+          {item.reference}
+          {item.amount ? " • " + item.amount + " FCFA" : ""}
+        </p>
+        {item.notes && <small>{item.notes}</small>}
+      </>
+    )}
+  </div>
+
+  <button onClick={() => remove(item.id)}>Supprimer</button>
+</div>
+                
               ))}
           </section>
         )}

@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { openDB } from "idb";
+import { dbPromise } from "./database";
 import "./styles.css";
 
 const modules = [

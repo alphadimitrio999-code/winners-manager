@@ -15,17 +15,6 @@ const modules = [
   ["statistics", "Statistiques", "▥"],
   ["team", "Équipe", "♧"]
 ];
-
-const dbPromise = openDB("winners-manager", 1, {
-  upgrade(db) {
-    ["clients", "services", "projects", "planning", "quotes",
-     "invoices", "finance", "team"].forEach(name => {
-      if (!db.objectStoreNames.contains(name)) {
-        db.createObjectStore(name, { keyPath: "id", autoIncrement: true });
-      }
-    });
-    if (!db.objectStoreNames.contains("settings")) {
-      db.createObjectStore("settings");
     }
   }
 });

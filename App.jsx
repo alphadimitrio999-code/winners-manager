@@ -15,9 +15,6 @@ const modules = [
   ["statistics", "Statistiques", "▥"],
   ["team", "Équipe", "♧"]
 ];
-    }
-  }
-});
 
 function App() {
   const [ready, setReady] = useState(false);

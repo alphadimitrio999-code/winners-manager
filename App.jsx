@@ -205,29 +205,86 @@ async function save(e) {
               </button>
             </div>
 
-            {form === "new" && (
-              <form className="record-form" onSubmit={save}>
-                <label>Nom ou désignation</label>
-                <input required value={record.name || ""}
-                  onChange={e => setRecord({...record, name:e.target.value})}
-                  placeholder="Nom ou désignation" />
-                <label>Téléphone / Référence</label>
-                <input value={record.reference || ""}
-                  onChange={e => setRecord({...record, reference:e.target.value})}
-                  placeholder="Téléphone ou référence" />
-                <label>Montant (FCFA)</label>
-                <input type="number" min="0" value={record.amount || ""}
-                  onChange={e => setRecord({...record, amount:e.target.value})}
-                  placeholder="Montant" />
-                <label>Notes</label>
-                <textarea value={record.notes || ""}
-                  onChange={e => setRecord({...record, notes:e.target.value})}
-                  placeholder="Informations complémentaires" />
-                <button type="submit">Enregistrer</button>
-                <button type="button" className="secondary-button"
-                  onClick={() => setForm("")}>Annuler</button>
-              </form>
-            )}
+            
+{form === "new" && (
+  <form className="record-form" onSubmit={save}>
+    <h3>Nouvelle fiche client</h3>
+
+    <label>Type de client</label>
+    <select
+      value={record.type || "particulier"}
+      onChange={e => setRecord({...record, type:e.target.value})}
+    >
+      <option value="particulier">Particulier</option>
+      <option value="entreprise">Entreprise</option>
+    </select>
+
+    {record.type === "entreprise" ? (
+      <>
+        <label>Raison sociale</label>
+        <input required value={record.name || ""}
+          onChange={e => setRecord({...record, name:e.target.value})}
+          placeholder="Nom de l'entreprise" />
+
+        <label>Nom du contact</label>
+        <input value={record.contactName || ""}
+          onChange={e => setRecord({...record, contactName:e.target.value})}
+          placeholder="Nom du responsable" />
+
+        <label>Fonction du contact</label>
+        <input value={record.contactRole || ""}
+          onChange={e => setRecord({...record, contactRole:e.target.value})}
+          placeholder="Directeur, responsable..." />
+      </>
+    ) : (
+      <>
+        <label>Nom complet</label>
+        <input required value={record.name || ""}
+          onChange={e => setRecord({...record, name:e.target.value})}
+          placeholder="Nom et prénom" />
+      </>
+    )}
+
+    <label>Téléphone</label>
+    <input value={record.phone || ""}
+      onChange={e => setRecord({...record, phone:e.target.value})}
+      placeholder="Numéro de téléphone" />
+
+    <label>WhatsApp</label>
+    <input value={record.whatsapp || ""}
+      onChange={e => setRecord({...record, whatsapp:e.target.value})}
+      placeholder="Numéro WhatsApp" />
+
+    <label>Email</label>
+    <input type="email" value={record.email || ""}
+      onChange={e => setRecord({...record, email:e.target.value})}
+      placeholder="Adresse email" />
+
+    <label>Adresse</label>
+    <input value={record.address || ""}
+      onChange={e => setRecord({...record, address:e.target.value})}
+      placeholder="Ville, quartier, adresse" />
+
+    {record.type === "entreprise" && (
+      <>
+        <label>Numéro d'identification fiscale</label>
+        <input value={record.taxId || ""}
+          onChange={e => setRecord({...record, taxId:e.target.value})}
+          placeholder="Identifiant fiscal (facultatif)" />
+      </>
+    )}
+
+    <label>Notes</label>
+    <textarea value={record.notes || ""}
+      onChange={e => setRecord({...record, notes:e.target.value})}
+      placeholder="Informations complémentaires" />
+
+    <button type="submit">Enregistrer le client</button>
+    <button type="button" className="secondary-button"
+      onClick={() => setForm("")}>Annuler</button>
+  </form>
+)}
+
 
             {items.length === 0 ? <p>Aucune donnée enregistrée.</p> :
               items.map(item => (

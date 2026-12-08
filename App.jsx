@@ -63,17 +63,26 @@ function App() {
     }
   }
 
-  async function save(e) {
-    e.preventDefault();
-    const db = await dbPromise;
+
+async function save(e) {
+  e.preventDefault();
+
+  const db = await dbPromise;
+
+  if (active === "clients") {
+    await saveClient(record);
+  } else {
     await db.add(active, {
       ...record,
       createdAt: new Date().toISOString()
     });
-    setRecord({});
-    setForm("");
-    await refresh(db);
   }
+
+  setRecord({});
+  setForm("");
+  await refresh(db);
+}
+
 
   async function remove(id) {
     if (!confirm("Supprimer cet élément ?")) return;

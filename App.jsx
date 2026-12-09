@@ -85,11 +85,22 @@ async function save(e) {
 
 
   async function remove(id) {
-    if (!confirm("Supprimer cet élément ?")) return;
-    const db = await dbPromise;
+  if (!confirm(
+    active === "clients"
+      ? "Archiver cette fiche client ?"
+      : "Supprimer cet élément ?"
+  )) return;
+
+  const db = await dbPromise;
+
+  if (active === "clients") {
+    await archiveClient(id);
+  } else {
     await db.delete(active, id);
-    await refresh(db);
   }
+
+  await refresh(db);
+}
 
   async function backup() {
     const db = await dbPromise;

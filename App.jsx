@@ -411,7 +411,44 @@ async function save(e) {
               ))}
           </section>
         )}
+{historyClient && (
+  <section className="panel">
+    <div className="module-heading">
+      <h3>Historique — {historyClient.name}</h3>
+      <button
+        type="button"
+        onClick={() => {
+          setHistoryClient(null);
+          setClientHistory([]);
+        }}
+      >
+        Fermer
+      </button>
+    </div>
 
+    {clientHistory.length === 0 ? (
+      <p>Aucune modification enregistrée.</p>
+    ) : (
+      clientHistory.map(log => (
+        <div className="record-row" key={log.id}>
+          <div>
+            <strong>
+              {new Date(log.createdAt).toLocaleString("fr-FR")}
+            </strong>
+
+            {Object.entries(log.changes || {}).map(([field, change]) => (
+              <p key={field}>
+                {field} : {String(change.ancienneValeur ?? "—")}
+                {" → "}
+                {String(change.nouvelleValeur ?? "—")}
+              </p>
+            ))}
+          </div>
+        </div>
+      ))
+    )}
+  </section>
+)}
         <section className="panel">
           <button className="secondary-button" onClick={backup}>
             Télécharger une sauvegarde

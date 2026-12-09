@@ -37,10 +37,19 @@ export async function saveClient(client) {
     return client.id;
   }
 
-  return db.add("clients", {
-    ...data,
-    createdAt: now
-  });
+  const id = await db.add("clients", {
+  ...data,
+  createdAt: now
+});
+
+await db.put("clients", {
+  ...data,
+  id,
+  reference: `CLI-${String(id).padStart(4, "0")}`,
+  createdAt: now
+});
+
+return id;
 }
 
 export async function archiveClient(id) {

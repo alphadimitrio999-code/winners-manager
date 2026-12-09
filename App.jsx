@@ -390,6 +390,16 @@ async function save(e) {
         Modifier
       </button>
     )}
+    <button
+  type="button"
+  onClick={async () => {
+    const history = await getClientHistory(item.id);
+    setClientHistory(history);
+    setHistoryClient(item);
+  }}
+>
+  Voir l'historique
+</button>
 
     <button type="button" onClick={() => remove(item.id)}>
       {active === "clients" ? "Archiver" : "Supprimer"}

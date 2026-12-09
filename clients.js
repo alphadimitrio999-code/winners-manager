@@ -95,3 +95,18 @@ export async function archiveClient(id) {
     updatedAt: new Date().toISOString()
   });
 }
+export async function getClientHistory(clientId) {
+  const db = await dbPromise;
+
+  const logs = await db.getAllFromIndex(
+    "auditLogs",
+    "entityId",
+    clientId
+  );
+
+  return logs
+    .filter(log => log.entityType === "clients")
+    .sort((a, b) =>
+      new Date(b.createdAt) - new Date(a.createdAt)
+    );
+}

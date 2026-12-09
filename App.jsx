@@ -358,16 +358,37 @@ async function save(e) {
     )}
   </div>
 
- <button type="button" onClick={() => {
-  setRecord(item);
-  setForm("new");
-}}>
-  Modifier
-</button>
+{active === "clients" && item.archivedAt ? (
+  <button
+    type="button"
+    onClick={async () => {
+      const db = await dbPromise;
+      await db.put("clients", {
+        ...item,
+        archivedAt: null,
+        updatedAt: new Date().toISOString()
+      });
+      await refresh(db);
+    }}
+  >
+    Restaurer
+  </button>
+) : (
+  <>
+    {active === "clients" && (
+      <button type="button" onClick={() => {
+        setRecord(item);
+        setForm("new");
+      }}>
+        Modifier
+      </button>
+    )}
 
-<button type="button" onClick={() => remove(item.id)}>
-  Supprimer
-</button>
+    <button type="button" onClick={() => remove(item.id)}>
+      {active === "clients" ? "Archiver" : "Supprimer"}
+    </button>
+  </>
+)}
 </div>
                 
               ))}

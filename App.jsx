@@ -326,7 +326,7 @@ async function save(e) {
 
 
             {items.length === 0 ? <p>Aucune donnée enregistrée.</p> :
-              items.map(item => (
+              visibleItems.map(item => (
                 
 <div className="record-row" key={item.id}>
   <div>

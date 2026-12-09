@@ -127,6 +127,13 @@ async function save(e) {
 
   const current = modules.find(m => m[0] === active);
   const items = data[active] || [];
+  const visibleItems = active === "clients"
+  ? items.filter(item =>
+      clientView === "active"
+        ? !item.archivedAt
+        : Boolean(item.archivedAt)
+    )
+  : items;
 
   if (!ready) return <div className="loading">Chargement...</div>;
 

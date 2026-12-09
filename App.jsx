@@ -7,6 +7,7 @@ import "./styles.css";
 const modules = [
   ["dashboard", "Tableau de bord", "▦"],
   ["clients", "Clients", "♙"],
+  ["clientArchives", "Archives clients", "▤"],
   ["services", "Prestations", "▣"],
   ["projects", "Projets", "◫"],
   ["planning", "Planning", "▤"],

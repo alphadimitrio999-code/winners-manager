@@ -45,7 +45,10 @@ function App() {
     const result = {};
     for (const [id] of modules) {
       if (id !== "dashboard" && id !== "statistics") {
-        result[id] = await database.getAll(id);
+        const items = await database.getAll(id);
+result[id] = id === "clients"
+  ? items.filter(item => !item.archivedAt)
+  : items;
       }
     }
     setData(result);

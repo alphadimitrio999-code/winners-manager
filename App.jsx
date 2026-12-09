@@ -23,6 +23,7 @@ function App() {
   const [password, setPassword] = useState("");
   const [active, setActive] = useState("dashboard");
   const [data, setData] = useState({});
+  const [clientView, setClientView] = useState("active");
   const [form, setForm] = useState("");
   const [record, setRecord] = useState({});
   const [error, setError] = useState("");

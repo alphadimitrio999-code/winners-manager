@@ -221,6 +221,23 @@ async function save(e) {
         ) : (
           <section className="panel module-panel">
             <div className="module-heading">
+              {active === "clients" && (
+  <div className="client-tabs">
+    <button
+      className={clientView === "active" ? "active" : ""}
+      onClick={() => setClientView("active")}
+    >
+      Clients actifs
+    </button>
+
+    <button
+      className={clientView === "archived" ? "active" : ""}
+      onClick={() => setClientView("archived")}
+    >
+      Archives
+    </button>
+  </div>
+)}
               <h3>{current[1]}</h3>
               <button onClick={() => { setForm("new"); setRecord({}); }}>
                 + Ajouter

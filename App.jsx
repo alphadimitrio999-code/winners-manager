@@ -29,6 +29,8 @@ function App() {
   const [active, setActive] = useState("dashboard");
   const [data, setData] = useState({});
   const [clientView, setClientView] = useState("active");
+  const [historyClient, setHistoryClient] = useState(null);
+const [clientHistory, setClientHistory] = useState([]);
   const [form, setForm] = useState("");
   const [record, setRecord] = useState({});
   const [error, setError] = useState("");

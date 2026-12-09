@@ -28,13 +28,42 @@ export async function saveClient(client) {
       throw new Error("Client introuvable.");
     }
 
-    await db.put("clients", {
-      ...existing,
-      ...data,
-      createdAt: existing.createdAt
-    });
+    const changes = {};
 
-    return client.id;
+for (const key of Object.keys(data)) {
+  if (["id", "createdAt", "updatedAt", "reference", "archivedAt"].includes(key)) {
+    continue;
+  }
+
+  if (JSON.stringify(existing[key] ?? null) !== JSON.stringify(data[key] ?? null)) {
+    changes[key] = {
+      ancienneValeur: existing[key] ?? null,
+      nouvelleValeur: data[key] ?? null
+    };
+  }
+}
+
+const tx = db.transaction(["clients", "auditLogs"], "readwrite");
+
+await tx.objectStore("clients").put({
+  ...existing,
+  ...data,
+  createdAt: existing.createdAt
+});
+
+if (Object.keys(changes).length > 0) {
+  await tx.objectStore("auditLogs").add({
+    entityType: "clients",
+    entityId: client.id,
+    action: "modification",
+    changes,
+    createdAt: now
+  });
+}
+
+await tx.done;
+
+return client.id;
   }
 
   const id = await db.add("clients", {

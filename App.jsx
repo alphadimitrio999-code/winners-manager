@@ -328,6 +328,9 @@ async function save(e) {
 <div className="record-row" key={item.id}>
   <div>
     <strong>{item.name}</strong>
+    {item.reference && (
+  <p className="client-reference">{item.reference}</p>
+)}
 
     {active === "clients" ? (
       <>

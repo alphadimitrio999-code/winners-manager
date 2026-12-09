@@ -319,7 +319,16 @@ async function save(e) {
     )}
   </div>
 
-  <button onClick={() => remove(item.id)}>Supprimer</button>
+ <button type="button" onClick={() => {
+  setRecord(item);
+  setForm("new");
+}}>
+  Modifier
+</button>
+
+<button type="button" onClick={() => remove(item.id)}>
+  Supprimer
+</button>
 </div>
                 
               ))}

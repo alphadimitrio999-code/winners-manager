@@ -1,7 +1,12 @@
 
 import React, { useEffect, useState } from "react";
 import { dbPromise } from "./database";
-import { getClients, saveClient, archiveClient } from "./clients";
+import {
+  getClients,
+  saveClient,
+  archiveClient,
+  getClientHistory
+} from "./clients";
 import "./styles.css";
 
 const modules = [

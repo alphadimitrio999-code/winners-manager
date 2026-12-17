@@ -277,7 +277,7 @@ async function save(e) {
             </div>
 
             
-{form === "new" && (
+{form === "new" && active === "clients" && (
   <form className="record-form" onSubmit={save}>
     <h3>Nouvelle fiche client</h3>
 

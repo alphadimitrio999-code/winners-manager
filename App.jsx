@@ -369,14 +369,36 @@ async function save(e) {
   <button
     type="button"
     onClick={async () => {
-      const db = await dbPromise;
-      await db.put("clients", {
-        ...item,
-        archivedAt: null,
-        updatedAt: new Date().toISOString()
-      });
-      await refresh(db);
-    }}
+  const db = await dbPromise;
+  const now = new Date().toISOString();
+
+  const tx = db.transaction(
+    ["clients", "auditLogs"],
+    "readwrite"
+  );
+
+  await tx.objectStore("clients").put({
+    ...item,
+    archivedAt: null,
+    updatedAt: now
+  });
+
+  await tx.objectStore("auditLogs").add({
+    entityType: "clients",
+    entityId: item.id,
+    action: "restauration",
+    changes: {
+      archivedAt: {
+        ancienneValeur: item.archivedAt,
+        nouvelleValeur: null
+      }
+    },
+    createdAt: now
+  });
+
+  await tx.done;
+  await refresh(db);
+}}
   >
     Restaurer
   </button>

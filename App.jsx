@@ -463,6 +463,17 @@ async function save(e) {
         {item.taxId && <p>Identifiant fiscal : {item.taxId}</p>}
         {item.notes && <small>{item.notes}</small>}
       </>
+    
+    ) : active === "services" ? (
+      <>
+        <p>Catégorie : {item.category || "Autre"}</p>
+        {item.description && <p>{item.description}</p>}
+        <p>Prix de vente : {Number(item.price || 0).toLocaleString("fr-FR")} FCFA</p>
+        <p>Coût de production : {Number(item.cost || 0).toLocaleString("fr-FR")} FCFA</p>
+        <p>Durée estimée : {item.duration || 0} heure(s)</p>
+        <p>Statut : {item.status === "inactif" ? "Inactif" : "Actif"}</p>
+        {item.notes && <small>{item.notes}</small>}
+      </>
     ) : (
       <>
         <p>
@@ -472,6 +483,7 @@ async function save(e) {
         {item.notes && <small>{item.notes}</small>}
       </>
     )}
+
   </div>
 
 {active === "clients" && item.archivedAt ? (

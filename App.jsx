@@ -376,6 +376,7 @@ async function save(e) {
     >
       <option value="Photo">Photographie</option>
       <option value="Vidéo">Vidéo</option>
+      <option value="Photo + Vidéo">Photo et vidéo</option>
       <option value="Montage">Montage vidéo</option>
       <option value="Drone">Prise de vue drone</option>
       <option value="Autre">Autre</option>

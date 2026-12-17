@@ -449,57 +449,78 @@ async function save(e) {
     </div>
 
     {clientHistory.length === 0 ? (
-  <p>Aucune opération enregistrée.</p>
-) : (
-  clientHistory.map(log => {
-    const actions = {
-      modification: "Modification du client",
-      archivage: "Client archivé",
-      restauration: "Client restauré",
-      creation: "Création du client"
-    };
+      <p>Aucune opération enregistrée.</p>
+    ) : (
+      clientHistory.map(log => {
+        const actions = {
+          modification: "Modification du client",
+          archivage: "Client archivé",
+          restauration: "Client restauré",
+          creation: "Création du client"
+        };
 
-    const fields = {
-      name: "Nom",
-      type: "Type de client",
-      phone: "Téléphone",
-      whatsapp: "WhatsApp",
-      email: "Adresse e-mail",
-      address: "Adresse",
-      contactName: "Nom du contact",
-      contactRole: "Fonction",
-      taxId: "Identifiant fiscal",
-      notes: "Notes",
-      archivedAt: "Statut d'archivage"
-    };
+        const fields = {
+          name: "Nom",
+          type: "Type de client",
+          phone: "Téléphone",
+          whatsapp: "WhatsApp",
+          email: "Adresse e-mail",
+          address: "Adresse",
+          contactName: "Nom du contact",
+          contactRole: "Fonction",
+          taxId: "Identifiant fiscal",
+          notes: "Notes",
+          archivedAt: "Statut d'archivage"
+        };
 
-    return (
-      <div className="record-row" key={log.id}>
-        <div>
-          <strong>
-            {actions[log.action] || "Opération enregistrée"}
-          </strong>
+        return (
+          <div className="record-row" key={log.id}>
+            <div>
+              <strong>
+                {actions[log.action] || "Opération enregistrée"}
+              </strong>
 
-          <p>
-            {new Date(log.createdAt).toLocaleString("fr-FR")}
-          </p>
+              <p>
+                {new Date(log.createdAt).toLocaleString("fr-FR")}
+              </p>
 
-          {Object.entries(log.changes || {}).map(([field, change]) => (
-            <p key={field}>
-              <strong>{fields[field] || field} :</strong>{" "}
-              {change.ancienneValeur
-                ? String(change.ancienneValeur)
-                : "—"}
-              {" → "}
-              {change.nouvelleValeur
-                ? String(change.nouvelleValeur)
-                : "—"}
-            </p>
-          ))}
-        </div>
-      </div>
-    );
-  })
-)}
+              {Object.entries(log.changes || {}).map(([field, change]) => (
+                <p key={field}>
+                  <strong>{fields[field] || field} :</strong>{" "}
+                  {String(change.ancienneValeur ?? "—")}
+                  {" → "}
+                  {String(change.nouvelleValeur ?? "—")}
+                </p>
+              ))}
+            </div>
+          </div>
+        );
+      })
+    )}
   </section>
 )}
+
+<section className="panel">
+  <button className="secondary-button" onClick={backup}>
+    Télécharger une sauvegarde
+  </button>
+</section>
+
+<footer>
+  WINNERS MANAGER • WINNERS FILMS • L'audiovisuel autrement
+</footer>
+</main>
+</div>
+);
+}
+
+function Stat({ title, value }) {
+  return (
+    <div className="stat-card">
+      <p>{title}</p>
+      <strong>{value}</strong>
+    </div>
+  );
+}
+
+export default App;

@@ -66,17 +66,49 @@ await tx.done;
 return client.id;
   }
 
-  const id = await db.add("clients", {
+  const tx = db.transaction(
+  ["clients", "auditLogs"],
+  "readwrite"
+);
+
+const id = await tx.objectStore("clients").add({
   ...data,
   createdAt: now
 });
 
-await db.put("clients", {
+const reference = `CLI-${String(id).padStart(4, "0")}`;
+
+await tx.objectStore("clients").put({
   ...data,
   id,
-  reference: `CLI-${String(id).padStart(4, "0")}`,
+  reference,
   createdAt: now
 });
+
+const creationChanges = {};
+
+for (const [key, value] of Object.entries(data)) {
+  if (
+    !["updatedAt"].includes(key) &&
+    value !== undefined &&
+    value !== ""
+  ) {
+    creationChanges[key] = {
+      ancienneValeur: null,
+      nouvelleValeur: value
+    };
+  }
+}
+
+await tx.objectStore("auditLogs").add({
+  entityType: "clients",
+  entityId: id,
+  action: "creation",
+  changes: creationChanges,
+  createdAt: now
+});
+
+await tx.done;
 
 return id;
 }

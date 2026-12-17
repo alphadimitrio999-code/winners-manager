@@ -353,8 +353,90 @@ async function save(e) {
     <button type="submit">Enregistrer le client</button>
     <button type="button" className="secondary-button"
       onClick={() => setForm("")}>Annuler</button>
+  
   </form>
 )}
+
+{form === "new" && active === "services" && (
+  <form className="record-form" onSubmit={save}>
+    <h3>Nouvelle prestation</h3>
+
+    <label>Nom de la prestation</label>
+    <input
+      required
+      value={record.name || ""}
+      onChange={e => setRecord({...record, name:e.target.value})}
+      placeholder="Ex : Couverture vidéo mariage"
+    />
+
+    <label>Catégorie</label>
+    <select
+      value={record.category || "Photo"}
+      onChange={e => setRecord({...record, category:e.target.value})}
+    >
+      <option value="Photo">Photographie</option>
+      <option value="Vidéo">Vidéo</option>
+      <option value="Montage">Montage vidéo</option>
+      <option value="Drone">Prise de vue drone</option>
+      <option value="Autre">Autre</option>
+    </select>
+
+    <label>Description</label>
+    <textarea
+      value={record.description || ""}
+      onChange={e => setRecord({...record, description:e.target.value})}
+      placeholder="Décris la prestation"
+    />
+
+    <label>Prix de vente (FCFA)</label>
+    <input
+      type="number"
+      min="0"
+      value={record.price || ""}
+      onChange={e => setRecord({...record, price:e.target.value})}
+    />
+
+    <label>Coût estimé de production (FCFA)</label>
+    <input
+      type="number"
+      min="0"
+      value={record.cost || ""}
+      onChange={e => setRecord({...record, cost:e.target.value})}
+    />
+
+    <label>Durée estimée (heures)</label>
+    <input
+      type="number"
+      min="0"
+      value={record.duration || ""}
+      onChange={e => setRecord({...record, duration:e.target.value})}
+    />
+
+    <label>Statut</label>
+    <select
+      value={record.status || "actif"}
+      onChange={e => setRecord({...record, status:e.target.value})}
+    >
+      <option value="actif">Actif</option>
+      <option value="inactif">Inactif</option>
+    </select>
+
+    <button type="submit">Enregistrer la prestation</button>
+    <button
+      type="button"
+      className="secondary-button"
+      onClick={() => {
+        setForm("");
+        setRecord({});
+      }}
+    >
+      Annuler
+    </button>
+  </form>
+)}
+
+{items.length === 0 ?
+
 
 
             {items.length === 0 ? <p>Aucune donnée enregistrée.</p> :

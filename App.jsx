@@ -486,6 +486,19 @@ async function save(e) {
 
   </div>
 
+{active === "services" && (
+  <button
+    type="button"
+    className="secondary-button"
+    onClick={() => {
+      setRecord({...item});
+      setForm("new");
+    }}
+  >
+    Modifier
+  </button>
+)}
+  
 {active === "clients" && item.archivedAt ? (
   <button
     type="button"

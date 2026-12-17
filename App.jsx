@@ -72,17 +72,44 @@ const [clientHistory, setClientHistory] = useState([]);
   }
 
 
+
 async function save(e) {
   e.preventDefault();
 
   const db = await dbPromise;
+  const now = new Date().toISOString();
 
   if (active === "clients") {
     await saveClient(record);
+  } else if (active === "services") {
+    const service = {
+      ...record,
+      name: record.name.trim(),
+      category: record.category || "Autre",
+      description: record.description || "",
+      price: Number(record.price || 0),
+      cost: Number(record.cost || 0),
+      duration: Number(record.duration || 0),
+      status: record.status || "actif",
+      createdAt: record.createdAt || now,
+      updatedAt: now
+    };
+
+    if (record.id) {
+      await db.put("services", service);
+    } else {
+      const id = await db.add("services", service);
+
+      await db.put("services", {
+        ...service,
+        id,
+        reference: `PRE-${String(id).padStart(4, "0")}`
+      });
+    }
   } else {
     await db.add(active, {
       ...record,
-      createdAt: new Date().toISOString()
+      createdAt: now
     });
   }
 
@@ -90,6 +117,7 @@ async function save(e) {
   setForm("");
   await refresh(db);
 }
+
 
 
   async function remove(id) {

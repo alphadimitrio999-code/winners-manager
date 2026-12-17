@@ -89,11 +89,33 @@ export async function archiveClient(id) {
     throw new Error("Client introuvable.");
   }
 
-  await db.put("clients", {
+  const now = new Date().toISOString();
+
+  const tx = db.transaction(
+    ["clients", "auditLogs"],
+    "readwrite"
+  );
+
+  await tx.objectStore("clients").put({
     ...client,
-    archivedAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
+    archivedAt: now,
+    updatedAt: now
   });
+
+  await tx.objectStore("auditLogs").add({
+    entityType: "clients",
+    entityId: id,
+    action: "archivage",
+    changes: {
+      archivedAt: {
+        ancienneValeur: null,
+        nouvelleValeur: now
+      }
+    },
+    createdAt: now
+  });
+
+  await tx.done;
 }
 export async function getClientHistory(clientId) {
   const db = await dbPromise;

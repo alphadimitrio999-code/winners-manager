@@ -435,7 +435,6 @@ async function save(e) {
   </form>
 )}
 
-{items.length === 0 ?
 
 
 
